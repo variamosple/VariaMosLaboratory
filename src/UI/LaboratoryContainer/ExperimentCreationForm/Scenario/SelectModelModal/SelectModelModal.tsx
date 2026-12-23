@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Modal, Button, Tabs, Tab, Alert, Spinner } from "react-bootstrap";
-import { useSession } from "@variamosple/variamos-components/dist/Context/SessionContext";
+import { useSession } from "@variamosple/variamos-components";
 import ProjectPersistenceService from "../../../../../DataProvider/Services/projectPersistenceService";
 
 import { ProjectInformation } from "../../../../../Domain/ProductLineEngineering/Entities/ProjectInformation";
