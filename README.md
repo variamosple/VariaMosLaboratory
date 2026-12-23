@@ -9,12 +9,11 @@ module for the session, and to vms_projects for projects and models.
 ## Deployment
 
 Each merge on `main` builds `jasotov/variamoslaboratory:main` and recreates the service on the production server
-(`.github/workflows/variamoslaboratory-main-aws-image.yml`). The workflow writes the addresses of the services to
-`.env` before the build: those of the platform from the organization variables the other interfaces use
-(`REACT_APP_ADMIN_API_URL`, `REACT_APP_LOGIN_URL`, `REACT_APP_PROJECTS_API_URL`, `REACT_APP_LANGUAGES_API_URL`),
-and two variables of this repository: `REACT_APP_URLBACKENDLABORATORY` (the Laboratory backend,
-`https://app.variamos.com/variamos_ms_laboratory`) and `REACT_APP_URLBACKENDRESTRICTION` (the restriction service,
-the same address as in VariaMosPLE). The run stops before the build when one of them has no value.
+(`.github/workflows/deploy.yml`). The addresses of the services are built into the interface, and the `Dockerfile`
+holds those of production: without any argument, the image is the production one. The build argument
+`VARIAMOS_ORIGIN` gives the address of another platform, for example `http://localhost:8090` for the development
+kit. No `.env` file is read, the one written by the workflow included: a change of address is a change of the
+`Dockerfile`.
 The checklist, with the backend, is `DEPLOYMENT.md` in `variamos_ms_laboratory`.
 
 ## Tests

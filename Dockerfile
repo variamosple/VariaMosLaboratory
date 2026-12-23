@@ -11,10 +11,27 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
-# Source code, with the .env file written by the deployment workflow: the
-# addresses of the services are built into the interface (see .env.example)
 COPY ./ .
-RUN test -f .env || (echo "Write .env before building the image (see .env.example)" && exit 1)
+
+# One Dockerfile for production and for the development kit
+# (variamos_dev_kit). Without any argument, the image is the production one:
+# the production values are here, in this file, and no .env of the build
+# context is read (.dockerignore). Only addresses are arguments; the source
+# maps, the account, the nginx configuration and the image versions are not.
+# VARIAMOS_ORIGIN: scheme and host of the platform, without a final slash.
+# Nothing calls the restriction service: its address only stays because
+# src/Config.ts reads it.
+ARG VARIAMOS_ORIGIN=https://app.variamos.com
+RUN printf '%s\n' \
+      'REACT_APP_NODE_ENV=production' \
+      "REACT_APP_VARIAMOS_ADMIN_API_URL=${VARIAMOS_ORIGIN}/variamos_ms_admin/" \
+      "REACT_APP_VARIAMOS_LOGIN_URL=\"${VARIAMOS_ORIGIN}/variamos_admin/#/login\"" \
+      "REACT_APP_URLVMSPROJECTS=${VARIAMOS_ORIGIN}/vms_projects/" \
+      "REACT_APP_URLBACKENDLANGUAGE=${VARIAMOS_ORIGIN}/variamos_ms_languages/" \
+      "REACT_APP_URLBACKENDLABORATORY=${VARIAMOS_ORIGIN}/variamos_ms_laboratory" \
+      'REACT_APP_URLBACKENDRESTRICTION=https://variamos-ms-restrictions2024.azurewebsites.net/' \
+      > .env
+
 # Without source maps: they would be served to anyone, and a map deleted
 # afterwards would still be named by the scripts and asset-manifest.json
 RUN GENERATE_SOURCEMAP=false npm run build
