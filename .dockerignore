@@ -1,6 +1,12 @@
-node_modules
-build
+# .env must stay in the context: the deployment writes the build settings in
+# it, and the Dockerfile needs them. The local variants would override it.
 .git
+node_modules
+npm-debug.log*
+build
+coverage
+.env.*
+*.pem
+*.key
 # The end-to-end tests, their browsers and reports stay out of the image
 e2e
-.env.development
