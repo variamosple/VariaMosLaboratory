@@ -3,7 +3,7 @@ import { createRoot, Root } from "react-dom/client";
 import ProjectPersistenceService from "../../../../../DataProvider/Services/projectPersistenceService";
 import SelectModelModal from "./SelectModelModal";
 
-jest.mock("@variamosple/variamos-components/dist/Context/SessionContext", () => ({
+jest.mock("@variamosple/variamos-components", () => ({
   useSession: () => ({ user: { id: "u1" } }),
 }));
 
