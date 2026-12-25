@@ -6,6 +6,7 @@ import { Results } from "../../../../Domain/Laboratory/Entities/Results";
 import { buildComparison, seriesAcrossRuns } from "./comparison";
 import { formatMetric } from "./format";
 import MetricBars from "./MetricBars";
+import MissingValues from "./MissingValues";
 import MetricLineChart from "./MetricLineChart";
 import ScatterChart from "./ScatterChart";
 import Heatmap from "./Heatmap";
@@ -144,8 +145,16 @@ export default function CompareTab({ experimentId, runs }: { experimentId: strin
                             ))}
                         </tbody>
                     </Table>
+                    <MissingValues
+                        values={comparison.metrics.flatMap((metric) =>
+                            comparison.columns.flatMap((column) => {
+                                const cell = comparison.cell(metric.id, column.key);
+                                return cell?.value === null ? [{ metric: metric.name, label: column.label, reason: cell.reason }] : [];
+                            })
+                        )}
+                    />
                     {results.rows.some((r) => r.simulated) && (
-                        <p className="small text-muted">* From a simulated answer of the Reasoning module (mock). Hover “n/a” for the reason a value is missing.</p>
+                        <p className="small text-muted">* From a simulated answer of the Reasoning module (mock).</p>
                     )}
 
                     <h6 className="mt-4">By scenario run</h6>

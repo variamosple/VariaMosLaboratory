@@ -8,6 +8,7 @@ import { saveFile } from "../../../../DataProvider/Services/resultService";
 import { errorMessage } from "../../../errorMessage";
 import CommentThread from "../Comments/CommentThread";
 import { Form } from "react-bootstrap";
+import { answerText, hitResourceLimit, warningsOf } from "./runResult";
 
 const STATUS_VARIANT: Record<RunStatus, string> = {
     pending: "secondary",
@@ -30,15 +31,68 @@ function duration(run: Run) {
     return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
 
-function resultSummary(scenarioRun: ScenarioRun) {
-    if (scenarioRun.error) return <span className="text-danger">{scenarioRun.error}</span>;
+const ResourceLimitBadge = () => <Badge bg="warning" text="dark">resource limit</Badge>;
+const SimulatedBadge = () => <Badge bg="light" text="dark" className="ms-2 border">simulated</Badge>;
+
+/** In the details of a run: the whole answer, its warnings, or the reason of the failure. */
+function ResultDetails({ scenarioRun }: { scenarioRun: ScenarioRun }) {
+    if (scenarioRun.error) {
+        return (
+            <>
+                {hitResourceLimit(scenarioRun) && <><ResourceLimitBadge />{" "}</>}
+                <span className="text-danger">{scenarioRun.error}</span>
+            </>
+        );
+    }
     const result = scenarioRun.result;
     if (!result) return <span className="text-muted">–</span>;
+    const warnings = warningsOf(scenarioRun);
     return (
         <>
-            {result.configurations !== undefined && <span>{result.configurations} configurations</span>}
+            <span>{answerText(result) ?? "–"}</span>
             {result.features !== undefined && <span className="text-muted"> · {result.features} features</span>}
-            {result.simulated && <Badge bg="light" text="dark" className="ms-2 border">simulated</Badge>}
+            {result.simulated && <SimulatedBadge />}
+            {warnings.length > 0 && (
+                <ul className="list-unstyled small mb-0 mt-1" aria-label="Warnings">
+                    {warnings.map((warning) => <li key={warning}>⚠ {warning}</li>)}
+                </ul>
+            )}
+        </>
+    );
+}
+
+/** In the list of runs: the answer in short; the details have the whole texts. */
+function ShortResult({ scenarioRun }: { scenarioRun: ScenarioRun }) {
+    if (hitResourceLimit(scenarioRun)) return <ResourceLimitBadge />;
+    if (scenarioRun.status === "failed") return <span className="text-danger">Failed: see details</span>;
+    const { result } = scenarioRun;
+    if (!result) return <span className="text-muted">{scenarioRun.status === "completed" ? "–" : scenarioRun.status}</span>;
+    const warnings = warningsOf(scenarioRun).length;
+    return (
+        <>
+            {answerText(result) ?? "–"}
+            {result.simulated && <SimulatedBadge />}
+            {warnings > 0 && <Badge bg="warning" text="dark" className="ms-2">{warnings} {warnings === 1 ? "warning" : "warnings"}</Badge>}
+        </>
+    );
+}
+
+const LISTED_RESULTS = 3;
+
+/** One line for each scenario and solver, the first ones only. */
+function RunResults({ run }: { run: Run }) {
+    const { scenarioRuns } = run;
+    if (scenarioRuns.length === 0 || scenarioRuns.every((s) => !s.result && s.status !== "failed")) return <span className="text-muted">–</span>;
+    const more = scenarioRuns.length - LISTED_RESULTS;
+    return (
+        <>
+            {scenarioRuns.slice(0, LISTED_RESULTS).map((s) => (
+                <div key={s.id}>
+                    {scenarioRuns.length > 1 && <span className="small text-muted">{s.scenarioName} · {s.solverId}: </span>}
+                    <ShortResult scenarioRun={s} />
+                </div>
+            ))}
+            {more > 0 && <div className="small text-muted">+{more} more in the details</div>}
         </>
     );
 }
@@ -162,7 +216,7 @@ function RunDetails({ run, experimentId }: { run: Run; experimentId: string }) {
                                     <span className="text-muted"> (retried)</span>
                                 )}
                             </td>
-                            <td>{resultSummary(scenarioRun)}</td>
+                            <td><ResultDetails scenarioRun={scenarioRun} /></td>
                         </tr>
                     ))}
                 </tbody>
@@ -199,6 +253,7 @@ export default function RunsPanel({ experimentId, runs, loaded, initialOpenRunId
                             <th>Started by</th>
                             <th>Started</th>
                             <th>Duration</th>
+                            <th>Result</th>
                             <th />
                         </tr>
                     </thead>
@@ -211,6 +266,7 @@ export default function RunsPanel({ experimentId, runs, loaded, initialOpenRunId
                                     <td>{run.startedBy === user?.id ? "You" : run.startedByName ?? run.startedBy}</td>
                                     <td>{formatDate(run.startedAt ?? run.createdAt)}</td>
                                     <td>{duration(run)}</td>
+                                    <td><RunResults run={run} /></td>
                                     <td className="text-end">
                                         <Button
                                             size="sm"
@@ -224,7 +280,7 @@ export default function RunsPanel({ experimentId, runs, loaded, initialOpenRunId
                                 </tr>
                                 {openRunId === run.id && (
                                     <tr>
-                                        <td colSpan={6}><RunDetails run={run} experimentId={experimentId} /></td>
+                                        <td colSpan={7}><RunDetails run={run} experimentId={experimentId} /></td>
                                     </tr>
                                 )}
                             </Fragment>
