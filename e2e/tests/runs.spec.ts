@@ -68,6 +68,9 @@ test.describe("LAB-RUN-01, LAB-RUN-03 run an experiment and follow it", () => {
     const scenarioRuns = page.getByRole("table", { name: "Scenario runs of run 1" });
     await expect(scenarioRuns).toContainText("MiniZinc on the car");
     await expect(scenarioRuns).toContainText("minizinc 2.8.5");
+    // The answer, in the list and in the details
+    await expect(runs.getByRole("row").nth(1)).toContainText("Satisfiable");
+    await expect(scenarioRuns).toContainText("Satisfiable");
     // The mock's answer, shown as returned: it only tells that the context reached the Reasoning module
     await expect(scenarioRuns).toContainText("2 configurations");
     await expect(scenarioRuns).toContainText("simulated");

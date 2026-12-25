@@ -33,6 +33,23 @@ export interface RunAttempt {
     finishedAt: string;
 }
 
+/**
+ * What the Reasoning module answered, as far as the interface reads it. A count that
+ * stopped early comes as `…AtLeast`, a lower bound, never as the exact field.
+ */
+export interface ReasoningResult {
+    satisfiable?: boolean;
+    products?: number;
+    configurations?: number;
+    productsAtLeast?: number;
+    configurationsAtLeast?: number;
+    features?: number;
+    /** false when the time limit cut a count short. */
+    complete?: boolean;
+    warnings?: string[];
+    simulated?: boolean;
+}
+
 /** One solver on one scenario (LAB-CF-03). */
 export interface ScenarioRun {
     id: string;
@@ -46,7 +63,7 @@ export interface ScenarioRun {
     attempts: number;
     /** LAB-VIS-01: 0 to 1 while running. */
     progress: number | null;
-    result: any;
+    result: ReasoningResult | null;
     error: string | null;
     startedAt: string | null;
     finishedAt: string | null;

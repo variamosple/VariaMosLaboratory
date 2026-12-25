@@ -2,6 +2,7 @@ import { ProgressBar, Table } from "react-bootstrap";
 import { Run } from "../../../../Domain/Laboratory/Entities/Run";
 import { RunStatusBadge } from "../RunsPanel/RunsPanel";
 import { formatDuration, formatMetric } from "./format";
+import MissingValues from "./MissingValues";
 
 const percent = (progress: number | null, status: string) =>
     Math.round(100 * (status === "completed" ? 1 : progress ?? 0));
@@ -75,6 +76,15 @@ export default function DashboardTab({ run }: { run: Run | null }) {
                     </tbody>
                 </Table>
             )}
+            <MissingValues
+                values={run.provenance.metrics.flatMap((metric) =>
+                    withMetrics.flatMap((s) =>
+                        s.metrics
+                            .filter((m) => m.metricId === metric.id && m.value === null)
+                            .map((m) => ({ metric: metric.name, label: `${s.scenarioName} · ${s.solverId}`, reason: m.reason }))
+                    )
+                )}
+            />
             {withMetrics.some((s) => s.metrics.some((m) => m.simulated)) && (
                 <p className="small text-muted mb-0">* From a simulated answer of the Reasoning module (mock).</p>
             )}
