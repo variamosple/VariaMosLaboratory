@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, Modal } from "react-bootstrap";
 import { getExperimentDetailed } from "../../../DataProvider/Services/experimentService";
 import { errorDetails } from "../../errorMessage";
@@ -19,7 +19,10 @@ import { ExperimentRoleEnum } from "../../../Domain/Laboratory/Entities/Collabor
 import { getUserProjects, ProjectSummary } from "../../../DataProvider/Services/userProjectsService";
 import { getSolvers } from "../../../DataProvider/Services/catalogService";
 import { applyTemplate, TemplateOrigin } from "../../../Domain/Laboratory/applyTemplate";
-import { useSession } from "@variamosple/variamos-components";
+import { DiscardInputPrompt, isUnsavedInput, useSession } from "@variamosple/variamos-components";
+import DraftNotice from "../../../core/drafts/DraftNotice";
+import { useDraft, useOpenedDraft } from "../../../core/drafts/useDraft";
+import { ExperimentFormContent, experimentFormContent } from "./experimentFormContent";
 
 type ExperimentCreationFormProps = {
     mode: "create" | "edit";
@@ -34,25 +37,73 @@ type ExperimentCreationFormProps = {
 }
 
 export default function ExperimentCreationForm({ mode, initialExperiment, projects, defaultProjectId = "", newerVersion = null, onSuccess, onCancel }: ExperimentCreationFormProps) {
-    const [experimentName, setExperimentName] = useState( initialExperiment?.name ?? "");
-    const [experimentDescription, setExperimentDescription] = useState( initialExperiment?.description ?? "");
-    const [experimentHypothesis, setExperimentHypothesis] = useState( initialExperiment?.hypothesis ?? "");
-    const [scenarios, setScenarios] = useState<Scenario[]>(initialExperiment?.scenarios ?? [new Scenario(crypto.randomUUID())]);
+    // What is saved, or an empty form: the content without any change of the user
+    const [saved] = useState<ExperimentFormContent>(() => ({
+        name: initialExperiment?.name ?? "",
+        description: initialExperiment?.description ?? "",
+        hypothesis: initialExperiment?.hypothesis ?? "",
+        projectId: initialExperiment?.projectId ?? defaultProjectId,
+        labels: initialExperiment?.labels ?? [],
+        metrics: initialExperiment?.metrics ?? [],
+        scenarios: initialExperiment?.scenarios ?? [new Scenario(crypto.randomUUID())],
+        templateOrigin: null,
+        templateNotes: [],
+    }));
+    const opened = useOpenedDraft<ExperimentFormContent>(`experiment:${mode === "edit" ? initialExperiment?.id : "new"}`);
+    const [start] = useState<ExperimentFormContent>(() => ({ ...saved, ...opened.draft?.data }));
+    const [isCancelling, setIsCancelling] = useState(false);
+
+    const [experimentName, setExperimentName] = useState(start.name);
+    const [experimentDescription, setExperimentDescription] = useState(start.description);
+    const [experimentHypothesis, setExperimentHypothesis] = useState(start.hypothesis);
+    const [scenarios, setScenarios] = useState<Scenario[]>(start.scenarios);
     const [isTemplateImporting, setIsTemplateImporting] = useState(false);
-    const [metrics, setMetrics] = useState<Metric[]>(initialExperiment?.metrics ?? []);
-    const [labels, setLabels] = useState<string[]>(initialExperiment?.labels ?? []);;
+    const [metrics, setMetrics] = useState<Metric[]>(start.metrics);
+    const [labels, setLabels] = useState<string[]>(start.labels);
     const [nameError, setNameError] = useState(false);
-    const [projectId, setProjectId] = useState(initialExperiment?.projectId ?? defaultProjectId);
+    const [projectId, setProjectId] = useState(start.projectId);
     const [projectError, setProjectError] = useState(false);
     const [loadedProjects, setLoadedProjects] = useState<ProjectSummary[]>([]);
     // LAB-COL-02: the save was refused, someone saved in between
     const [conflict, setConflict] = useState<{ message: string; details: string[]; experiment: ExperimentDetailed } | null>(null);
     // LAB-CF-05: the template applied to this form, sent with the creation, and what the user still has to do
-    const [templateOrigin, setTemplateOrigin] = useState<TemplateOrigin | null>(null);
-    const [templateNotes, setTemplateNotes] = useState<string[]>([]);
+    const [templateOrigin, setTemplateOrigin] = useState<TemplateOrigin | null>(start.templateOrigin);
+    const [templateNotes, setTemplateNotes] = useState<string[]>(start.templateNotes);
     // The scenario tabs start again on the first scenario of an applied template
     const [scenarioFormKey, setScenarioFormKey] = useState(0);
     const { user } = useSession();
+
+    // LAB-COL-02: the version this form started from. A draft keeps its own, so that saving it later over
+    // a version of someone else shows the conflict.
+    const savedVersion = initialExperiment?.version ?? null;
+    const [baseVersion, setBaseVersion] = useState<number | null>(opened.draft?.baseVersion ?? savedVersion);
+
+    const content = useMemo(() => experimentFormContent({
+        name: experimentName, description: experimentDescription, hypothesis: experimentHypothesis,
+        projectId, labels, metrics, scenarios, templateOrigin, templateNotes,
+    }), [experimentName, experimentDescription, experimentHypothesis, projectId, labels, metrics, scenarios, templateOrigin, templateNotes]);
+    const holdsInput = useMemo(() => isUnsavedInput({ ...experimentFormContent(saved) }, { ...content }), [saved, content]);
+    const draft = useDraft({ opened, value: content, holdsInput, baseVersion });
+
+    const discardDraft = () => {
+        draft.clear();
+        setExperimentName(saved.name);
+        setExperimentDescription(saved.description);
+        setExperimentHypothesis(saved.hypothesis);
+        setProjectId(saved.projectId);
+        setLabels(saved.labels);
+        setMetrics(saved.metrics);
+        setScenarios(saved.scenarios);
+        setTemplateOrigin(null);
+        setTemplateNotes([]);
+        setScenarioFormKey((key) => key + 1);
+        setBaseVersion(savedVersion);
+    };
+
+    const leave = () => {
+        draft.clear();
+        onCancel();
+    };
 
     useEffect(() => {
         if (projects) return;
@@ -106,7 +157,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
                 metrics,
                 labels,
                 // LAB-COL-02: the version this form started from
-                expectedVersion: initialExperiment?.version,
+                expectedVersion: baseVersion ?? undefined,
             } as ExperimentDetailed;
         } else {
             experiment = new ExperimentDetailed(
@@ -129,6 +180,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
                 : await createExperiment(templateOrigin
                     ? { ...experiment, templateId: templateOrigin.id, templateVersion: templateOrigin.version }
                     : experiment);
+            draft.clear();
             onSuccess(saved);
         } catch (error: any) {
             if (mode === "edit" && error?.response?.status === 409 && errorDetails(error).length > 0) {
@@ -146,6 +198,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
             const latest = await getExperimentDetailed(initialExperiment.id);
             const saved = await updateExperiment({ ...conflict.experiment, expectedVersion: latest.version } as ExperimentDetailed);
             setConflict(null);
+            draft.clear();
             onSuccess(saved);
         } catch (error) {
             setConflict(null);
@@ -158,6 +211,14 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
         <div className="container py-4">
             <div className="row justify-content-center">
                 <div className="col-lg-8">
+
+                    <DraftNotice restoredAt={draft.restoredAt} status={draft.status} onDiscard={discardDraft}>
+                        {baseVersion !== savedVersion && (
+                            <div className="small mt-1">
+                                The experiment changed since: it is now at version {savedVersion}, and this draft started from version {baseVersion}. Saving will show you what changed.
+                            </div>
+                        )}
+                    </DraftNotice>
 
                     {newerVersion && (
                         <Alert variant="warning" role="status">
@@ -210,8 +271,13 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
                         ) : (
                             <CreateExperimentButton onClick={handleCreateExperiment} />
                         )}
-                        <CancelButton onClick={onCancel} />
+                        <CancelButton onClick={() => (holdsInput ? setIsCancelling(true) : leave())} />
                     </div>
+                    {isCancelling && (
+                        <div className="mt-3">
+                            <DiscardInputPrompt onKeepEditing={() => setIsCancelling(false)} onDiscard={leave} />
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
@@ -228,7 +294,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
                     <p className="small text-muted mb-0">Your changes are not saved yet.</p>
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="outline-secondary" onClick={() => { setConflict(null); onCancel(); }}>Discard mine, see theirs</Button>
+                    <Button variant="outline-secondary" onClick={() => { setConflict(null); leave(); }}>Discard mine, see theirs</Button>
                     <Button variant="warning" onClick={overwrite}>Save mine over theirs</Button>
                 </Modal.Footer>
             </Modal>

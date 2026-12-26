@@ -5,6 +5,7 @@ import { CommentTargetType, ExperimentComment } from "../../../../Domain/Laborat
 import { errorMessage } from "../../../errorMessage";
 
 interface CommentsState {
+    experimentId: string;
     comments: ExperimentComment[];
     /** The owner and the director may delete any comment. */
     canModerate: boolean;
@@ -43,6 +44,7 @@ export function CommentsProvider({ experimentId, canModerate, children }: { expe
     return (
         <CommentsContext.Provider
             value={{
+                experimentId,
                 comments,
                 canModerate,
                 add: (target, body) => act(() => addComment(experimentId, { ...target, body }), "The comment could not be added."),
