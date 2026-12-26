@@ -67,7 +67,7 @@ test.describe("LAB-CF-05 start an experiment from a template", () => {
 
     const name = unique("Context comparison on cars");
     const { sent, experiment } = await create(page, name);
-    expect(sent).toMatchObject({ templateId: CONTEXT_COMPARISON, templateVersion: 1 });
+    expect(sent).toMatchObject({ templateId: CONTEXT_COMPARISON, templateVersion: 2 });
 
     const detailed = await (await api(request).get(`/experiments/${experiment.id}/detailed`)).json();
     expect(detailed).toMatchObject({
@@ -77,17 +77,17 @@ test.describe("LAB-CF-05 start an experiment from a template", () => {
       description: template.description,
       hypothesis: template.hypothesis,
       labels: ["operational-context"],
-      clonedFrom: { experimentId: CONTEXT_COMPARISON, version: 1, name: "Operational context comparison" },
+      clonedFrom: { experimentId: CONTEXT_COMPARISON, version: 2, name: "Operational context comparison" },
     });
     expect(detailed.scenarios.map((s: any) => s.name)).toEqual(["Without context", "With context"]);
     // The solver of the template, on the version the catalog offers
-    expect(detailed.scenarios[0].solverConfigs).toEqual({ z3: { version: "4.13.0", timeOut: 60, randomSeed: 42, mode: "enumeration" } });
+    expect(detailed.scenarios[0].solverConfigs).toEqual({ z3: { version: "4.13.0", timeOut: 180, randomSeed: 42, mode: "enumeration" } });
     expect(detailed.metrics.map((m: any) => m.id).sort()).toEqual(template.metrics.map((m: any) => m.id).sort());
     expect(detailed.scenarios.map((s: any) => s.id)).not.toContain(template.scenarios[0].id);
 
     // The template is unchanged
     const after = await (await api(request).get(`/experiments/${CONTEXT_COMPARISON}/detailed`)).json();
-    expect(after).toMatchObject({ version: 1, name: "Operational context comparison" });
+    expect(after).toMatchObject({ version: 2, name: "Operational context comparison" });
     expect(after.scenarios).toEqual(template.scenarios);
   });
 

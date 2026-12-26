@@ -5,13 +5,18 @@ const env = require("./env");
 
 /**
  * The two services the Laboratory interface calls besides its own backend:
- * - the Administration module gives the session (and the token signed for the run),
+ * - the Administration module gives the session (and its cookie, with the token signed for the run),
  * - vms_projects lists the user's projects and their models.
  * Their answers follow the shapes the interface reads.
  */
 async function answerPlatformServices(page: Page, second = false) {
   const token = fs.readFileSync(second ? env.TOKEN2_FILE : env.TOKEN_FILE, "utf8").trim();
   const user = second ? env.USER2 : env.USER;
+
+  // The session travels in the httpOnly cookie of the Administration module, never in the page
+  await page.context().addCookies([
+    { name: "authToken", value: token, url: `http://127.0.0.1:${env.BACKEND_PORT}`, httpOnly: true, sameSite: "Lax" },
+  ]);
 
   await page.route(`${env.ADMIN_URL}/**`, async (route) => {
     const url = new URL(route.request().url());

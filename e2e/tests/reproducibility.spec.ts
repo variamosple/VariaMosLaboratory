@@ -49,7 +49,8 @@ test.describe("LAB-RP-03, LAB-RP-01 identifier, permanent link and package", () 
     await expect(box).toContainText(run.persistentId);
 
     const [download] = await Promise.all([page.waitForEvent("download"), box.getByRole("button", { name: "Download reproducibility package" }).click()]);
-    expect(download.suggestedFilename()).toBe(`${run.persistentId}.zip`);
+    // The check symbol of an identifier may be "*", which the browser does not keep in a file name
+    expect(download.suggestedFilename()).toBe(`${run.persistentId.replace("*", "_")}.zip`);
     const zipFile = fs.readFileSync((await download.path())!);
     expect(zipFile.subarray(0, 2).toString()).toBe("PK");
     // The models and the semantics of their languages (file names are stored as is in a ZIP)
