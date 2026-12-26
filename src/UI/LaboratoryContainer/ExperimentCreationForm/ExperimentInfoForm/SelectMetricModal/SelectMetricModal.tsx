@@ -81,11 +81,12 @@ export default function SelectMetricModal({ show, onClose, setSelectedMetrics, s
             created = await createMetric(newMetric);
         } catch (error) {
             alertify.error(errorMessage(error, "The metric could not be created."));
-            return;
+            return false;
         }
         setCustomMetrics((prev) => [...prev, created]);
         setActiveTab("CustomMetrics");
         toggleMetric(created, true);
+        return true;
     }
 
     return (

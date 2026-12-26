@@ -21,6 +21,7 @@ import { useParams } from "react-router-dom";
 import * as alertify from "alertifyjs";
 import { resolveRun } from "../../DataProvider/Services/runService";
 import { errorMessage } from "../errorMessage";
+import { purgeExpiredDrafts } from "../../core/drafts/draftStore";
 
 export default function LaboratoryContainer() {
   const [experiment, setExperiment] = useState<Experiment | null>(null);
@@ -50,6 +51,8 @@ export default function LaboratoryContainer() {
       })
       .catch((error) => alertify.error(errorMessage(error, `No run you can read has the identifier ${persistentId}.`)));
   }, [persistentId]);
+
+  useEffect(() => purgeExpiredDrafts(), []);
 
   useEffect(() => {
     getUserProjects()

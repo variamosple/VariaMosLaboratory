@@ -22,6 +22,20 @@ The checklist, with the backend, is `DEPLOYMENT.md` in `variamos_ms_laboratory`.
 CI=true npx react-scripts test --watchAll=false   # entities, services and contract (no browser)
 ```
 
+## Drafts
+
+What is typed in the experiment form, in a new metric and in a comment is kept as a draft in the browser
+(`localStorage`), so that a reload, a closed tab or the end of the session loses nothing. Nothing goes to the server:
+each save of an experiment there makes a version and notifies the collaborators.
+
+- One draft per account and per object: `variamos-laboratory:draft:v1:<account>:<object>`.
+- It is erased once saved or discarded, and 30 days after its last change. Signing out keeps it.
+- The draft of an edit keeps the version it started from: saving it over a newer version shows the conflict.
+- A form whose draft is not kept (written over by another tab, or storage full) says so, and the page then stays when
+  the session ends.
+
+A new form uses `useOpenedDraft`, `useDraft` and `DraftNotice` (`src/core/drafts/`).
+
 ## End-to-end tests
 
 `e2e/` runs the real Laboratory backend on a test PostgreSQL database and the production build of this

@@ -2,17 +2,28 @@ import { Form, Row, Col, InputGroup, Button } from "react-bootstrap";
 import { useEffect, useState } from "react";
 import "./CreateMetricForm.css";
 import { Metric } from "@domain/Laboratory/Entities/Metric";
-import { useSession } from "@variamosple/variamos-components";
+import { isUnsavedInput, useSession } from "@variamosple/variamos-components";
+import DraftNotice from "../../../../../../core/drafts/DraftNotice";
+import { useDraft, useOpenedDraft } from "../../../../../../core/drafts/useDraft";
+
+const EMPTY = { name: "", description: "", formula: "", unit: "", script: "" };
+
 type CreateMetricFormProps = {
-    onCreate: (newMetric: Metric) => void;
+    /** Resolves to true once the metric is created: what was typed is kept until then. */
+    onCreate: (newMetric: Metric) => Promise<boolean>;
 };
 
 export default function CreateMetricForm({ onCreate }: CreateMetricFormProps) {
-    const [name, setName] = useState("");
-    const [description, setDescription] = useState("");
-    const [formula, setFormula] = useState("");
-    const [unit, setUnit] = useState("");
-    const [script, setScript] = useState("");
+    const opened = useOpenedDraft<typeof EMPTY>("metric:new");
+    const start = { ...EMPTY, ...opened.draft?.data };
+    const [name, setName] = useState(start.name);
+    const [description, setDescription] = useState(start.description);
+    const [formula, setFormula] = useState(start.formula);
+    const [unit, setUnit] = useState(start.unit);
+    const [script, setScript] = useState(start.script);
+    const [isCreating, setIsCreating] = useState(false);
+    const content = { name, description, formula, unit, script };
+    const draft = useDraft({ opened, value: content, holdsInput: isUnsavedInput(EMPTY, content) });
     const [userId, setUserId] = useState("currentUserId"); 
     const { user } = useSession();
 
@@ -21,7 +32,16 @@ export default function CreateMetricForm({ onCreate }: CreateMetricFormProps) {
         setUserId(userId);
     }, [user]);
 
-    const handleCreate = () => {
+    const clearForm = () => {
+        draft.clear();
+        setName("");
+        setDescription("");
+        setFormula("");
+        setUnit("");
+        setScript("");
+    };
+
+    const handleCreate = async () => {
         if (!name || !formula || !unit || !script) {
             alert("Please fill in all required fields (marked with *)");
             return;
@@ -35,16 +55,15 @@ export default function CreateMetricForm({ onCreate }: CreateMetricFormProps) {
             script,
             userId: userId, // Replace with actual user ID
         };
-        onCreate(newMetric);
-        setName("");
-        setDescription("");
-        setFormula("");
-        setUnit("");
-        setScript("");
+        setIsCreating(true);
+        const created = await onCreate(newMetric);
+        setIsCreating(false);
+        if (created) clearForm();
     };
 
     return (
         <>
+        <DraftNotice restoredAt={draft.restoredAt} status={draft.status} onDiscard={clearForm} />
         <Form>
             <Row className="g-4">
                 <Col md={6}>
@@ -123,6 +142,7 @@ export default function CreateMetricForm({ onCreate }: CreateMetricFormProps) {
             <Button
                 variant="primary"
                 onClick={handleCreate}
+                disabled={isCreating}
             >
                 Create Metric
             </Button>
