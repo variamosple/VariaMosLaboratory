@@ -1,0 +1,79 @@
+name: E2E
+
+# The interface in a browser against the real Laboratory service and PostgreSQL
+# (e2e/run.sh). Both repositories are public and the run needs no secret: the
+# database is thrown away and the session is signed with a key made for the run.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: "Branch or commit of variamos_ms_laboratory"
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout the interface
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: VariaMosLaboratory
+          persist-credentials: false
+
+      - name: Checkout the Laboratory service
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: variamosple/variamos_ms_laboratory
+          ref: ${{ inputs.backend_ref || 'main' }}
+          path: variamos_ms_laboratory
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: VariaMosLaboratory/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            VariaMosLaboratory/package-lock.json
+            VariaMosLaboratory/e2e/package-lock.json
+            variamos_ms_laboratory/package-lock.json
+
+      # The lock file of the interface was written with peer dependency conflicts
+      - name: Install the dependencies
+        run: |
+          npm ci --prefix variamos_ms_laboratory
+          (cd VariaMosLaboratory && npm ci --legacy-peer-deps)
+          npm ci --prefix VariaMosLaboratory/e2e
+
+      - name: Install Chromium
+        working-directory: VariaMosLaboratory/e2e
+        run: |
+          npx playwright install --with-deps --no-shell chromium
+          echo "E2E_CHROMIUM=$(node -p "require('@playwright/test').chromium.executablePath()")" >> "$GITHUB_ENV"
+
+      - name: End-to-end tests
+        run: VariaMosLaboratory/e2e/run.sh
+
+      # Not the whole .work folder: it also holds the keys made for the run
+      - name: Keep the report and the traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report
+          path: |
+            VariaMosLaboratory/e2e/.work/report
+            VariaMosLaboratory/e2e/.work/results
+          include-hidden-files: true
+          retention-days: 7
