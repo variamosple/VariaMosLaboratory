@@ -50,17 +50,18 @@ jobs:
             VariaMosLaboratory/e2e/package-lock.json
             variamos_ms_laboratory/package-lock.json
 
-      # The lock file of the interface was written with peer dependency conflicts
+      # No package needs its install scripts here. The lock file of the interface
+      # was written with peer dependency conflicts
       - name: Install the dependencies
         run: |
-          npm ci --prefix variamos_ms_laboratory
-          (cd VariaMosLaboratory && npm ci --legacy-peer-deps)
-          npm ci --prefix VariaMosLaboratory/e2e
+          npm ci --ignore-scripts --prefix variamos_ms_laboratory
+          (cd VariaMosLaboratory && npm ci --ignore-scripts --legacy-peer-deps)
+          npm ci --ignore-scripts --prefix VariaMosLaboratory/e2e
 
       - name: Install Chromium
         working-directory: VariaMosLaboratory/e2e
         run: |
-          npx playwright install --with-deps --no-shell chromium
+          ./node_modules/.bin/playwright install --with-deps --no-shell chromium
           echo "E2E_CHROMIUM=$(node -p "require('@playwright/test').chromium.executablePath()")" >> "$GITHUB_ENV"
 
       - name: End-to-end tests
