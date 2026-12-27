@@ -1,4 +1,4 @@
-import { DRAFT_LIFETIME_MS, draftKey, parseDraft, purgeExpiredDrafts, writeRaw } from "./draftStore";
+import { DRAFT_LIFETIME_MS, draftKey, listDrafts, parseDraft, purgeExpiredDrafts, writeRaw } from "./draftStore";
 
 const NOW = 1_800_000_000_000;
 const stored = (savedAt: number) => JSON.stringify({ savedAt, baseVersion: null, data: { name: "A" } });
@@ -28,6 +28,15 @@ describe("draft store", () => {
     localStorage.setItem("another-application", "broken");
     purgeExpiredDrafts(NOW);
     expect(Object.keys(localStorage).sort()).toEqual(["another-application", draftKey("u1", "experiment:new")].sort());
+  });
+
+  test("the list holds the readable drafts of one account, the latest first", () => {
+    localStorage.setItem(draftKey("u1", "metric:new"), stored(NOW - 1));
+    localStorage.setItem(draftKey("u1", "experiment:new"), stored(NOW));
+    localStorage.setItem(draftKey("u1", "experiment:e1"), stored(NOW - DRAFT_LIFETIME_MS));
+    localStorage.setItem(draftKey("u1", "comment-edit:c1"), "broken");
+    localStorage.setItem(draftKey("u10", "experiment:new"), stored(NOW));
+    expect(listDrafts("u1", NOW).map((d) => d.object)).toEqual(["experiment:new", "metric:new"]);
   });
 
   test("a full storage is said, not thrown", () => {

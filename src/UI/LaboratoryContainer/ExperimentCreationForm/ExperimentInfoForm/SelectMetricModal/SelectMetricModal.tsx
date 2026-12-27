@@ -13,16 +13,18 @@ import { getPublicMetrics, getUserMetrics, updateMetric, createMetric, deleteMet
 interface SelectMetricModalProps {
     show: boolean;
     onClose: () => void;
-    setSelectedMetrics: React.Dispatch<React.SetStateAction<Metric[]>>;
-    selectedMetrics: Metric[];
+    /** What is checked in the window. The form holds it, to keep it until it is applied. */
+    selection: Metric[];
+    onSelectionChange: (update: (selection: Metric[]) => Metric[]) => void;
+    onApply: () => void;
+    onCancel: () => void;
+    onClear: () => void;
 }
 
-export default function SelectMetricModal({ show, onClose, setSelectedMetrics, selectedMetrics, }: SelectMetricModalProps) {
+export default function SelectMetricModal({ show, onClose, selection: selectedMetricsState, onSelectionChange, onApply, onCancel, onClear }: SelectMetricModalProps) {
     const [activeTab, setActiveTab] = useState("MetricsCatalog");
     const [searchTerm, setSearchTerm] = useState("");
     const [isLoadingMetrics, setIsLoadingMetrics] = useState(false);
-    const selectedCustomMetrics = selectedMetrics.filter((metric) => metric.userId!== null);
-    const [selectedMetricsState, setSelectedMetricsState] = useState<Metric[]>(selectedCustomMetrics);
     const [publicMetrics, setPublicMetrics] = useState<Metric[]>([]);
     const [customMetrics, setCustomMetrics] = useState<Metric[]>([]);
     const [hasLoadedMetrics, setHasLoadedMetrics] = useState(false);
@@ -48,10 +50,6 @@ export default function SelectMetricModal({ show, onClose, setSelectedMetrics, s
         }
     };
 
-    useEffect(() => {
-        setSelectedMetricsState(selectedMetrics);
-    }, [selectedMetrics]);
-
     const loadMetrics = async () => {
         setIsLoadingMetrics(true);
         setPublicMetrics(await getPublicMetrics());
@@ -69,7 +67,7 @@ export default function SelectMetricModal({ show, onClose, setSelectedMetrics, s
 
     const toggleMetric = (metric: Metric, checked: boolean ) => {
         // Selecting twice must not count a metric twice
-        setSelectedMetricsState((prev) => checked
+        onSelectionChange((prev) => checked
             ? (prev.some((m) => m.id === metric.id) ? prev : [...prev, metric])
             : prev.filter((m) => m.id !== metric.id));
     };
@@ -174,21 +172,16 @@ export default function SelectMetricModal({ show, onClose, setSelectedMetrics, s
                 <Button
                     variant="primary"
                     onClick={() => {
-                        setSelectedMetrics([
-                        ...selectedMetricsState,
-                        ]);                        
+                        onApply();
                         onClose();
                     }}
                 >
                     Apply {selectedMetricsState.length > 0 && `(${selectedMetricsState.length})`}
                 </Button>
-                <CancelButton onClick={() => {onClose(); setSelectedMetricsState(selectedMetrics);}}/>
+                <CancelButton onClick={() => {onClose(); onCancel();}}/>
                 <Button 
                     variant="danger" 
-                    onClick={() => {
-                            setSelectedMetricsState([]); 
-                            setSelectedMetrics([]);
-                        }}
+                    onClick={onClear}
                     disabled={selectedMetricsState.length === 0}
                 >
                     Clear

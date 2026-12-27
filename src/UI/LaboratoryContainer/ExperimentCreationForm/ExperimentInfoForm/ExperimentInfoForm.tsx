@@ -5,6 +5,7 @@ import { Metric } from "@domain/Laboratory/Entities/Metric";
 import { ProjectSummary } from "../../../../DataProvider/Services/userProjectsService";
 import ProjectSelect from "../../../ProjectSelect/ProjectSelect";
 import LabelsInput from "./LabelsInput";
+import { pendingSelection } from "../experimentFormContent";
 type ExperimentInfoFormProps = {
     experimentName: string;
     setExperimentName: React.Dispatch<React.SetStateAction<string>>;
@@ -13,7 +14,11 @@ type ExperimentInfoFormProps = {
     experimentHypothesis: string;
     setExperimentHypothesis: React.Dispatch<React.SetStateAction<string>>;
     metrics: Metric[];
-    setMetrics: React.Dispatch<React.SetStateAction<Metric[]>>;    labels: string[];
+    setMetrics: React.Dispatch<React.SetStateAction<Metric[]>>;
+    /** What is checked in the metric window and not applied; null when there is nothing to apply. */
+    metricSelection: Metric[] | null;
+    setMetricSelection: React.Dispatch<React.SetStateAction<Metric[] | null>>;
+    labels: string[];
     setLabels: React.Dispatch<React.SetStateAction<string[]>>;
     nameError: boolean;
     setNameError: React.Dispatch<React.SetStateAction<boolean>>;
@@ -32,6 +37,8 @@ export default function ExperimentInfoForm({
     setExperimentHypothesis,
     metrics,
     setMetrics,
+    metricSelection,
+    setMetricSelection,
     labels,
     setLabels,
     nameError,
@@ -125,13 +132,27 @@ export default function ExperimentInfoForm({
                         Metrics
                     </label>
                     <SelectButton onClick={() => setShowSelectMetricModal(true)} label="Select metrics" content={metrics} />
+                    {pendingSelection(metricSelection, metrics) && (
+                        <div className="form-text" role="status">
+                            Metric selection not applied yet: open Select metrics and click Apply.
+                        </div>
+                    )}
                 </div>
             </div>
             <SelectMetricModal
                 show={showSelectMetricModal}
                 onClose={() => {setShowSelectMetricModal(false);}}
-                setSelectedMetrics={(metrics) => setMetrics(metrics)}
-                selectedMetrics={metrics}
+                selection={metricSelection ?? metrics}
+                onSelectionChange={(update) => setMetricSelection((pending) => update(pending ?? metrics))}
+                onApply={() => {
+                    setMetrics(metricSelection ?? metrics);
+                    setMetricSelection(null);
+                }}
+                onCancel={() => setMetricSelection(null)}
+                onClear={() => {
+                    setMetrics([]);
+                    setMetricSelection(null);
+                }}
             />
         </>
     )

@@ -3,7 +3,7 @@ import { Alert, Button } from "react-bootstrap";
 import { DiscardInputPrompt } from "@variamosple/variamos-components";
 import { DraftStatus } from "./useDraft";
 
-const when = (savedAt: number) =>
+export const when = (savedAt: number) =>
   new Date(savedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 type DraftNoticeProps = {

@@ -57,6 +57,31 @@ export function parseDraft<T>(raw: string | null, now = Date.now()): Draft<T> | 
   }
 }
 
+export interface StoredDraft {
+  key: string;
+  /** What the draft is of, as given to draftKey. */
+  object: string;
+  raw: string;
+  draft: Draft<Record<string, any>>;
+}
+
+/** The drafts of one account, the latest first. */
+export function listDrafts(userId: string, now = Date.now()): StoredDraft[] {
+  const prefix = draftKey(userId, "");
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => key.startsWith(prefix))
+      .flatMap((key) => {
+        const raw = readRaw(key);
+        const draft = parseDraft<Record<string, any>>(raw, now);
+        return draft ? [{ key, object: key.slice(prefix.length), raw: raw as string, draft }] : [];
+      })
+      .sort((a, b) => b.draft.savedAt - a.draft.savedAt);
+  } catch {
+    return [];
+  }
+}
+
 /** Removes the drafts, of any account, that are expired or cannot be read. */
 export function purgeExpiredDrafts(now = Date.now()): void {
   try {

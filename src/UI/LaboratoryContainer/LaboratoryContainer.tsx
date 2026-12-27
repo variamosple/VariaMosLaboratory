@@ -22,6 +22,8 @@ import * as alertify from "alertifyjs";
 import { resolveRun } from "../../DataProvider/Services/runService";
 import { errorMessage } from "../errorMessage";
 import { purgeExpiredDrafts } from "../../core/drafts/draftStore";
+import DraftList from "./ExperimentListContainer/DraftList";
+import { ExperimentRoleEnum } from "../../Domain/Laboratory/Entities/Collaborator";
 
 export default function LaboratoryContainer() {
   const [experiment, setExperiment] = useState<Experiment | null>(null);
@@ -103,6 +105,28 @@ export default function LaboratoryContainer() {
   async function onExperimentEdit(experiment: Experiment) {
     const detailed = await getExperimentDetailed(experiment.id);
 
+    setExperimentDetailed(detailed);
+    setEditingExperiment(true);
+  }
+
+  /** A draft of the list leads to its experiment, or to the form that holds it. */
+  async function openDrafted(id: string, edit: boolean) {
+    let detailed: ExperimentDetailed;
+    try {
+      detailed = await getExperimentDetailed(id);
+    } catch (error) {
+      alertify.error(errorMessage(error, "This experiment could not be opened. Its draft is kept."));
+      return;
+    }
+    if (!edit) {
+      handleClick(detailed);
+      return;
+    }
+    const writable = detailed.permissions?.write ?? detailed.userRole !== ExperimentRoleEnum.VIEWER;
+    if (!writable || detailed.status === "archived") {
+      alertify.warning("You can no longer edit this experiment. Its draft is kept.");
+      return;
+    }
     setExperimentDetailed(detailed);
     setEditingExperiment(true);
   }
@@ -214,6 +238,12 @@ export default function LaboratoryContainer() {
               Archived
             </Button>
           </div>
+          <DraftList
+            userId={user?.id ?? ""}
+            onResumeNew={handleCreateClick}
+            onResumeEdit={(id) => openDrafted(id, true)}
+            onOpenExperiment={(id) => openDrafted(id, false)}
+          />
           <div className="d-flex align-items-center gap-2 mb-3" style={{ maxWidth: 480 }}>
             <label htmlFor="project-filter" className="form-label mb-0 text-nowrap">Project</label>
             <ProjectSelect id="project-filter" projects={projects} value={projectId} onChange={setProjectId} allowAll />

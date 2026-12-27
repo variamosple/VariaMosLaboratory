@@ -10,6 +10,8 @@ export interface ExperimentFormContent {
     projectId: string;
     labels: string[];
     metrics: Metric[];
+    /** Checked in the metric window and not applied; null when there is nothing to apply. */
+    metricSelection: Metric[] | null;
     scenarios: Scenario[];
     templateOrigin: TemplateOrigin | null;
     templateNotes: string[];
@@ -29,6 +31,12 @@ const lightModel = ({ modelId, model, pinned }: ScenarioModel): ScenarioModel =>
     } : {}),
     ...(pinned ? { pinned } : {}),
 });
+
+const ids = (metrics: Metric[]) => JSON.stringify(metrics.map((metric) => metric.id).sort());
+
+/** The selection when it differs from the applied metrics, else null. */
+export const pendingSelection = (selection: Metric[] | null, applied: Metric[]) =>
+    selection && ids(selection) !== ids(applied) ? selection : null;
 
 /** The content without the drawing of the models: a large model would fill the storage of the browser. */
 export const experimentFormContent = (content: ExperimentFormContent): ExperimentFormContent => ({

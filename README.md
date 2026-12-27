@@ -31,6 +31,8 @@ each save of an experiment there makes a version and notifies the collaborators.
 - One draft per account and per object: `variamos-laboratory:draft:v1:<account>:<object>`.
 - It is erased once saved or discarded, and 30 days after its last change. Signing out keeps it.
 - The draft of an edit keeps the version it started from: saving it over a newer version shows the conflict.
+- The list of experiments names the drafts of the account that wait in this browser, to resume or discard them.
+- The metrics checked in "Select metrics" and not applied are part of the draft of the experiment.
 - A form whose draft is not kept (written over by another tab, or storage full) says so, and the page then stays when
   the session ends.
 
