@@ -50,6 +50,9 @@ npm install
 ./run.sh tests/runs.spec.ts       # extra arguments go to "playwright test"
 ```
 
+Every pull request to `main` runs these tests (`.github/workflows/e2e.yml`) against the `main` branch of the
+service; a run by hand can name another branch or commit of it (`backend_ref`). The walkthrough below stays by hand.
+
 The functional walkthrough plays one long journey through the whole interface: two researchers, from an empty
 project to runs, results, exports, a reproduced run, comments, concurrent edits, archive and delete. Each step
 names its requirement, and a failed step does not stop the journey. Run it after `./run.sh`, on the same build:
