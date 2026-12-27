@@ -22,7 +22,7 @@ import { applyTemplate, TemplateOrigin } from "../../../Domain/Laboratory/applyT
 import { DiscardInputPrompt, isUnsavedInput, useSession } from "@variamosple/variamos-components";
 import DraftNotice from "../../../core/drafts/DraftNotice";
 import { useDraft, useOpenedDraft } from "../../../core/drafts/useDraft";
-import { ExperimentFormContent, experimentFormContent } from "./experimentFormContent";
+import { ExperimentFormContent, experimentFormContent, pendingSelection } from "./experimentFormContent";
 
 type ExperimentCreationFormProps = {
     mode: "create" | "edit";
@@ -45,6 +45,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
         projectId: initialExperiment?.projectId ?? defaultProjectId,
         labels: initialExperiment?.labels ?? [],
         metrics: initialExperiment?.metrics ?? [],
+        metricSelection: null,
         scenarios: initialExperiment?.scenarios ?? [new Scenario(crypto.randomUUID())],
         templateOrigin: null,
         templateNotes: [],
@@ -59,6 +60,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
     const [scenarios, setScenarios] = useState<Scenario[]>(start.scenarios);
     const [isTemplateImporting, setIsTemplateImporting] = useState(false);
     const [metrics, setMetrics] = useState<Metric[]>(start.metrics);
+    const [metricSelection, setMetricSelection] = useState<Metric[] | null>(start.metricSelection);
     const [labels, setLabels] = useState<string[]>(start.labels);
     const [nameError, setNameError] = useState(false);
     const [projectId, setProjectId] = useState(start.projectId);
@@ -80,8 +82,8 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
 
     const content = useMemo(() => experimentFormContent({
         name: experimentName, description: experimentDescription, hypothesis: experimentHypothesis,
-        projectId, labels, metrics, scenarios, templateOrigin, templateNotes,
-    }), [experimentName, experimentDescription, experimentHypothesis, projectId, labels, metrics, scenarios, templateOrigin, templateNotes]);
+        projectId, labels, metrics, metricSelection: pendingSelection(metricSelection, metrics), scenarios, templateOrigin, templateNotes,
+    }), [experimentName, experimentDescription, experimentHypothesis, projectId, labels, metrics, metricSelection, scenarios, templateOrigin, templateNotes]);
     const holdsInput = useMemo(() => isUnsavedInput({ ...experimentFormContent(saved) }, { ...content }), [saved, content]);
     const draft = useDraft({ opened, value: content, holdsInput, baseVersion });
 
@@ -93,6 +95,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
         setProjectId(saved.projectId);
         setLabels(saved.labels);
         setMetrics(saved.metrics);
+        setMetricSelection(null);
         setScenarios(saved.scenarios);
         setTemplateOrigin(null);
         setTemplateNotes([]);
@@ -123,6 +126,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
             setExperimentHypothesis(applied.hypothesis);
             setLabels(applied.labels);
             setMetrics(applied.metrics);
+            setMetricSelection(null);
             setScenarios(applied.scenarios);
             setScenarioFormKey((key) => key + 1);
             setTemplateOrigin(applied.origin);
@@ -248,6 +252,8 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
                         setExperimentHypothesis={setExperimentHypothesis}
                         metrics={metrics}
                         setMetrics={setMetrics}
+                        metricSelection={metricSelection}
+                        setMetricSelection={setMetricSelection}
                         labels={labels}
                         setLabels={setLabels}
                         nameError={nameError}

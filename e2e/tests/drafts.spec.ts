@@ -130,3 +130,58 @@ test("two tabs: the one whose draft was replaced says so", async ({ page, contex
   await expect(page.getByRole("status").filter({ hasText: "This form is also open in another tab." })).toBeVisible();
   await expect(nameField(page)).toHaveValue("First tab");
 });
+
+test("a waiting draft is named above the list, resumed or discarded", async ({ page, request }) => {
+  const name = unique("Waiting draft");
+  await api(request).post("/experiments", { name, projectId: env.PROJECTS[0].id, metrics: [], scenarios: [] });
+  await openList(page);
+  await showInList(page, name);
+  await page.getByRole("cell", { name, exact: true }).click();
+  await page.getByRole("button", { name: "Edit Experiment" }).click();
+  await page.getByRole("textbox", { name: "Description of the experiment" }).fill("Not saved");
+  await newExperiment(page);
+  await nameField(page).fill("Unfinished");
+
+  await openList(page);
+  const list = page.getByRole("region", { name: "Unsaved drafts" });
+  await list.getByRole("listitem").filter({ hasText: `Changes to “${name}”` }).getByRole("button", { name: "Resume" }).click();
+  await expect(restored(page)).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Description of the experiment" })).toHaveValue("Not saved");
+
+  await openList(page);
+  await list.getByRole("listitem").filter({ hasText: "New experiment “Unfinished”" }).getByRole("button", { name: "Resume" }).click();
+  await expect(nameField(page)).toHaveValue("Unfinished");
+
+  await openList(page);
+  for (let left = 2; left > 0; left--) {
+    await list.getByRole("listitem").first().getByRole("button", { name: "Discard" }).click();
+    await list.getByRole("alert").getByRole("button", { name: "Discard" }).click();
+  }
+  await expect(list).toBeHidden();
+  expect(await drafts(page)).toEqual([]);
+});
+
+test("metrics checked and not applied come back checked", async ({ page }) => {
+  await newExperiment(page);
+  await nameField(page).fill("Picking metrics");
+  await page.getByRole("button", { name: "Select metrics" }).click();
+  const card = page.getByRole("dialog").locator(".metric-card").first();
+  await card.click();
+  await expect(card).toHaveClass(/selected/);
+
+  await newExperiment(page);
+  await expect(page.getByText("Metric selection not applied yet")).toBeVisible();
+  await page.getByRole("button", { name: "Select metrics" }).click();
+  await expect(card).toHaveClass(/selected/);
+  await page.getByRole("dialog").getByRole("button", { name: /^Apply/ }).click();
+  await expect(page.getByText("Metric selection not applied yet")).toBeHidden();
+});
+
+test("labels are typed with their commas and spaces", async ({ page }) => {
+  await newExperiment(page);
+  const labels = page.getByRole("textbox", { name: "Labels" });
+  await labels.pressSequentially("biology, machine learning,");
+  await expect(labels).toHaveValue("biology, machine learning,");
+  await labels.blur();
+  await expect(labels).toHaveValue("biology, machine learning");
+});
