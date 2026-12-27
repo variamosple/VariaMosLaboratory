@@ -23,7 +23,7 @@ import { resolveRun } from "../../DataProvider/Services/runService";
 import { errorMessage } from "../errorMessage";
 import { purgeExpiredDrafts } from "../../core/drafts/draftStore";
 import DraftList from "./ExperimentListContainer/DraftList";
-import { ExperimentRoleEnum } from "../../Domain/Laboratory/Entities/Collaborator";
+import { openDraftedExperiment } from "./ExperimentListContainer/openDraftedExperiment";
 
 export default function LaboratoryContainer() {
   const [experiment, setExperiment] = useState<Experiment | null>(null);
@@ -111,20 +111,10 @@ export default function LaboratoryContainer() {
 
   /** A draft of the list leads to its experiment, or to the form that holds it. */
   async function openDrafted(id: string, edit: boolean) {
-    let detailed: ExperimentDetailed;
-    try {
-      detailed = await getExperimentDetailed(id);
-    } catch (error) {
-      alertify.error(errorMessage(error, "This experiment could not be opened. Its draft is kept."));
-      return;
-    }
+    const detailed = await openDraftedExperiment(id, edit);
+    if (!detailed) return;
     if (!edit) {
       handleClick(detailed);
-      return;
-    }
-    const writable = detailed.permissions?.write ?? detailed.userRole !== ExperimentRoleEnum.VIEWER;
-    if (!writable || detailed.status === "archived") {
-      alertify.warning("You can no longer edit this experiment. Its draft is kept.");
       return;
     }
     setExperimentDetailed(detailed);

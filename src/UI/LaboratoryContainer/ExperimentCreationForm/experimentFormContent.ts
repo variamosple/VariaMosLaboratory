@@ -32,7 +32,7 @@ const lightModel = ({ modelId, model, pinned }: ScenarioModel): ScenarioModel =>
     ...(pinned ? { pinned } : {}),
 });
 
-const ids = (metrics: Metric[]) => JSON.stringify(metrics.map((metric) => metric.id).sort());
+const ids = (metrics: Metric[]) => JSON.stringify(metrics.map((metric) => metric.id).sort((a, b) => a.localeCompare(b)));
 
 /** The selection when it differs from the applied metrics, else null. */
 export const pendingSelection = (selection: Metric[] | null, applied: Metric[]) =>
