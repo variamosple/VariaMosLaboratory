@@ -90,7 +90,7 @@ test("functional walkthrough", async ({ page, secondPage }) => {
     await page.getByRole("combobox", { name: "Project" }).selectOption({ label: env.PROJECTS[0].name });
     await page.getByRole("textbox", { name: "Description of the experiment" }).fill("Solvers on the car feature model");
     await page.getByRole("textbox", { name: "Hypothesis of the experiment" }).fill("Z3 answers as fast as MiniZinc");
-    await page.getByRole("textbox", { name: "Ex: biology, chemistry, physics" }).fill("cars, solvers");
+    await page.getByRole("textbox", { name: "Labels" }).fill("cars, solvers");
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Free");
     await chooseModel(page);
     await page.getByRole("checkbox", { name: "MiniZinc (Gecode)" }).check();
@@ -328,7 +328,7 @@ test("functional walkthrough", async ({ page, secondPage }) => {
     await secondPage.getByRole("textbox", { name: "Hypothesis of the experiment" }).fill("Z3 is faster than MiniZinc");
     await secondPage.getByRole("button", { name: "Save Changes" }).click();
     await expect(page.getByRole("status").filter({ hasText: "was saved by another user while you edit" })).toBeVisible({ timeout: 10_000 });
-    await page.getByRole("textbox", { name: "Ex: biology, chemistry, physics" }).fill("cars, solvers, round 2");
+    await page.getByRole("textbox", { name: "Labels" }).fill("cars, solvers, round 2");
     await page.getByRole("button", { name: "Save Changes" }).click();
     const conflict = page.getByRole("dialog");
     await expect(conflict).toContainText(`by ${env.USER2.name}: hypothesis changed`);

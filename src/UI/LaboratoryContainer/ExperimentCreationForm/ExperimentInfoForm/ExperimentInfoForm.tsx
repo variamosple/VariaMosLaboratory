@@ -4,6 +4,7 @@ import SelectMetricModal from "./SelectMetricModal/SelectMetricModal";
 import { Metric } from "@domain/Laboratory/Entities/Metric";
 import { ProjectSummary } from "../../../../DataProvider/Services/userProjectsService";
 import ProjectSelect from "../../../ProjectSelect/ProjectSelect";
+import LabelsInput from "./LabelsInput";
 type ExperimentInfoFormProps = {
     experimentName: string;
     setExperimentName: React.Dispatch<React.SetStateAction<string>>;
@@ -114,22 +115,8 @@ export default function ExperimentInfoForm({
 
                 {/* Labels */}
                 <div className="mb-4">
-                    <label className="form-label">Labels</label>
-                    <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Ex: biology, chemistry, physics"
-                        value={labels.join(", ")}
-                        onChange={(e) => {
-                            const value = e.target.value;
-                            const parsedLabels = value
-                                .split(",")
-                                .map((label) => label.trim())
-                                .filter((label) => label.length > 0);
-
-                            setLabels(parsedLabels);
-                        }}
-                    />
+                    <label className="form-label" htmlFor="experiment-labels">Labels</label>
+                    <LabelsInput id="experiment-labels" labels={labels} onChange={setLabels} />
                 </div>
 
                 {/* Metrics */}

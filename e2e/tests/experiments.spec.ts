@@ -31,7 +31,7 @@ test.describe("LAB-EX-01 create an experiment", () => {
     await page.getByRole("combobox", { name: "Project" }).selectOption({ label: CARS.name });
     await page.getByRole("textbox", { name: "Description of the experiment" }).fill("Reasoning time with and without GPS");
     await page.getByRole("textbox", { name: "Hypothesis of the experiment" }).fill("MiniZinc answers in under a second");
-    await page.getByRole("textbox", { name: "Ex: biology, chemistry, physics" }).fill("cars, gps");
+    await page.getByRole("textbox", { name: "Labels" }).fill("cars, gps");
 
     await page.getByRole("button", { name: "Select metrics" }).click();
     const metrics = page.getByRole("dialog");

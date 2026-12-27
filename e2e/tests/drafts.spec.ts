@@ -130,3 +130,12 @@ test("two tabs: the one whose draft was replaced says so", async ({ page, contex
   await expect(page.getByRole("status").filter({ hasText: "This form is also open in another tab." })).toBeVisible();
   await expect(nameField(page)).toHaveValue("First tab");
 });
+
+test("labels are typed with their commas and spaces", async ({ page }) => {
+  await newExperiment(page);
+  const labels = page.getByRole("textbox", { name: "Labels" });
+  await labels.pressSequentially("biology, machine learning,");
+  await expect(labels).toHaveValue("biology, machine learning,");
+  await labels.blur();
+  await expect(labels).toHaveValue("biology, machine learning");
+});
