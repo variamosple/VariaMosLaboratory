@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
-import * as alertify from "alertifyjs";
+import { notify } from "../../../../core/notifications/notifications";
 import { addComment, deleteComment, editComment, getComments } from "../../../../DataProvider/Services/commentService";
 import { CommentTargetType, ExperimentComment } from "../../../../Domain/Laboratory/Entities/Comment";
 import { errorMessage } from "../../../errorMessage";
@@ -36,7 +36,7 @@ export function CommentsProvider({ experimentId, canModerate, children }: { expe
             reload();
             return true;
         } catch (error) {
-            alertify.error(errorMessage(error, fallback));
+            notify.error(errorMessage(error, fallback));
             return false;
         }
     };

@@ -12,7 +12,7 @@ import { Scenario } from "../../../Domain/Laboratory/Entities/Scenario";
 import ScenarioForm from "./Scenario/ScenarioForm";
 import SelectTemplateModal from "./SelectTemplateModal/SelectTemplateModal";
 import { createExperiment, updateExperiment } from "../../../DataProvider/Services/experimentService";
-import * as alertify from "alertifyjs";
+import { notify } from "../../../core/notifications/notifications";
 import { errorMessage } from "../../errorMessage";
 import { Metric } from "@domain/Laboratory/Entities/Metric";
 import { ExperimentRoleEnum } from "../../../Domain/Laboratory/Entities/Collaborator";
@@ -135,7 +135,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
                 ...(applied.metricsLeftOut.length > 0 ? [`Left out, private metrics of another user: ${applied.metricsLeftOut.join(", ")}.`] : []),
             ]);
         } catch (error) {
-            alertify.error(errorMessage(error, "The template could not be applied."));
+            notify.error(errorMessage(error, "The template could not be applied."));
         }
     };
 
@@ -191,7 +191,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
                 setConflict({ message: errorMessage(error, "Someone saved a newer version."), details: errorDetails(error), experiment });
                 return;
             }
-            alertify.error(errorMessage(error, "The experiment could not be saved."));
+            notify.error(errorMessage(error, "The experiment could not be saved."));
         }
     };
 
@@ -206,7 +206,7 @@ export default function ExperimentCreationForm({ mode, initialExperiment, projec
             onSuccess(saved);
         } catch (error) {
             setConflict(null);
-            alertify.error(errorMessage(error, "The experiment could not be saved."));
+            notify.error(errorMessage(error, "The experiment could not be saved."));
         }
     };
 

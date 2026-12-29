@@ -1,8 +1,10 @@
-import * as alertify from "alertifyjs";
+import { notify } from "../../../core/notifications/notifications";
 import { getExperimentDetailed } from "../../../DataProvider/Services/experimentService";
 import { openDraftedExperiment } from "./openDraftedExperiment";
 
-jest.mock("alertifyjs", () => ({ error: jest.fn(), warning: jest.fn() }));
+jest.mock("../../../core/notifications/notifications", () => ({
+    notify: { error: jest.fn(), warning: jest.fn() },
+}));
 jest.mock("../../../DataProvider/Services/experimentService", () => ({ getExperimentDetailed: jest.fn() }));
 
 const load = getExperimentDetailed as jest.Mock;
@@ -24,12 +26,12 @@ test.each([
 ])("one that can no longer be edited is only opened to be read: %p", async (experiment) => {
     load.mockResolvedValue(experiment);
     expect(await openDraftedExperiment("e1", true)).toBeNull();
-    expect(alertify.warning).toHaveBeenCalled();
+    expect(notify.warning).toHaveBeenCalled();
     expect(await openDraftedExperiment("e1", false)).toBe(experiment);
 });
 
 test("one that cannot be loaded is said", async () => {
     load.mockRejectedValue({ response: { status: 404 } });
     expect(await openDraftedExperiment("e1", true)).toBeNull();
-    expect(alertify.error).toHaveBeenCalled();
+    expect(notify.error).toHaveBeenCalled();
 });

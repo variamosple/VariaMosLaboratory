@@ -40,7 +40,7 @@ test.describe("LAB-COL-01 sharing with separate permissions", () => {
     await dialog.getByLabel("User Email").fill(env.USER2.email);
     await dialog.getByLabel(/^Execute/).check();
     await dialog.getByRole("button", { name: "Invite" }).click();
-    await expect(page.locator(".ajs-message", { hasText: "shared successfully" })).toBeVisible();
+    await expect(page.locator('[data-testid="lab-toast"]', { hasText: "shared successfully" })).toBeVisible();
 
     const [eli] = (await (await api(request).get(`/experiments/${created.id}/collaborators`)).json()).filter((c: any) => c.id === env.USER2.id);
     expect(eli.permissions).toEqual({ read: true, write: false, execute: true, manage: false });

@@ -18,7 +18,7 @@ import { getUserProjects, ProjectSummary } from "../../DataProvider/Services/use
 import ProjectSelect from "../ProjectSelect/ProjectSelect";
 import ReproduceModal from "./ReproduceModal";
 import { useParams } from "react-router-dom";
-import * as alertify from "alertifyjs";
+import { notify } from "../../core/notifications/notifications";
 import { resolveRun } from "../../DataProvider/Services/runService";
 import { errorMessage } from "../errorMessage";
 import { purgeExpiredDrafts } from "../../core/drafts/draftStore";
@@ -51,7 +51,7 @@ export default function LaboratoryContainer() {
         setFocusRunId(reference.runId);
         setExperiment(await getExperimentDetailed(reference.experimentId));
       })
-      .catch((error) => alertify.error(errorMessage(error, `No run you can read has the identifier ${persistentId}.`)));
+      .catch((error) => notify.error(errorMessage(error, `No run you can read has the identifier ${persistentId}.`)));
   }, [persistentId]);
 
   useEffect(() => purgeExpiredDrafts(), []);
@@ -306,8 +306,8 @@ export default function LaboratoryContainer() {
           onClose={() => setReproducing(false)}
           onReproduced={(reproduced, metricsLeftOut) => {
             setReproducing(false);
-            alertify.success("Experiment rebuilt from the package: it is Ready to run.");
-            if (metricsLeftOut.length) alertify.warning(`Metrics left out (private metrics of another user): ${metricsLeftOut.join(", ")}`);
+            notify.success("Experiment rebuilt from the package: it is Ready to run.");
+            if (metricsLeftOut.length) notify.warning(`Metrics left out (private metrics of another user): ${metricsLeftOut.join(", ")}`);
             setExperiment(reproduced);
           }}
         />

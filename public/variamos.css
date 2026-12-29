@@ -74,14 +74,6 @@ label {
   color: gray;
 }
 
-.ajs-error,
-.ajs-message,
-.ajs-warning {
-  color: var(--primary-color-text) !important;
-  border-bottom: 1px !important;
-  box-shadow: 2px 2px 6px var(--primary-color-constrast);
-}
-
 /* ---------------------------- */
 
 /* Variamos Botton - Primary Color

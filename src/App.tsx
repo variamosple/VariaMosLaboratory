@@ -7,6 +7,7 @@ import { HashRouter, useRoutes } from "react-router-dom";
 import { Config } from "./Config";
 import { RouterProvider } from "./core/context/RouterContext/RouterContext";
 import { ROUTES } from "./core/router";
+import NotificationHost from "./core/notifications/NotificationHost";
 import {
   getSessionInfo,
   requestLogout,
@@ -28,6 +29,7 @@ const App: FC = () => {
         <HashRouter>
           <RouterProvider>
             <Routes />
+            <NotificationHost />
           </RouterProvider>
         </HashRouter>
       </SessionProvider>

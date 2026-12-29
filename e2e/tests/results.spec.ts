@@ -159,7 +159,7 @@ test.describe("LAB-CF-03 several scenarios", () => {
     // Run from the interface
     await open(page, name);
     await page.getByRole("button", { name: "Run Experiment" }).click();
-    await expect(page.locator(".ajs-message", { hasText: "Run #1 completed" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[data-testid="lab-toast"]', { hasText: "Run #1 completed" })).toBeVisible({ timeout: 20_000 });
 
     const [run] = await (await lab.get(`/experiments/${created.id}/runs`)).json();
     // Each scenario its own job, with its own context

@@ -9,7 +9,7 @@ import ExperimentList  from "./ExperimentList/ExperimentList";
 import {ExperimentsContainerProps} from "../LaboratoryContainer.types";
 import { ExperimentFilter } from "../../../Domain/Laboratory/Entities/ExperimentFilter";
 import { useState } from "react";
-import * as alertify from "alertifyjs";
+import { notify } from "../../../core/notifications/notifications";
 import { deleteExperiment, archiveExperiment, copyExperiment, shareExperiment, restoreExperiment } from "../../../DataProvider/Services/experimentService";
 import { errorMessage } from "../../errorMessage";
 import { Experiment } from "@domain/Laboratory/Entities/Experiment";
@@ -73,51 +73,51 @@ export default function ExperimentsContainerComponent({
   const [sharingExperiment, setSharingExperiment] = useState(false);
     
   const onDeleteExperiment = (experiment: Experiment) => {
-    alertify.notify("Deleting experiment...", "info");
+    notify.info("Deleting experiment...");
   
     deleteExperiment(experiment.id)
       .then((response) => {
-        alertify.dismissAll();
+        notify.dismissAll();
         // An experiment with completed executions is archived instead of deleted (LAB-EX-05)
         if (response.result === "archived") {
-          alertify.warning(response.message);
+          notify.warning(response.message);
         } else {
-          alertify.success("Experiment deleted successfully");
+          notify.success("Experiment deleted successfully");
         }
         queryData.onPageChange(queryData.currentPage);
       })
       .catch((error) => {
-        alertify.dismissAll();
-        alertify.error(errorMessage(error, "Error when trying to delete the experiment"));
+        notify.dismissAll();
+        notify.error(errorMessage(error, "Error when trying to delete the experiment"));
       });
   };
   
   const onArchiveExperiment = (experiment: Experiment) => {
     const { id } = experiment || {};
 
-    alertify.notify("Archiving experiment...", "info");
+    notify.info("Archiving experiment...");
 
     archiveExperiment(id)
       .then(() => {
-        alertify.dismissAll();
-        alertify.success("Experiment archived successfully");
+        notify.dismissAll();
+        notify.success("Experiment archived successfully");
         queryData.onPageChange(queryData.currentPage);
       })
       .catch((error) => {
-        alertify.dismissAll();
-        alertify.error(errorMessage(error, "Error when trying to archive the experiment"));
+        notify.dismissAll();
+        notify.error(errorMessage(error, "Error when trying to archive the experiment"));
       });
   };
   
   const onCopyExperiment = (experiment: Experiment) => {
     const { id } = experiment || {};
 
-    alertify.notify("Copying experiment...", "info");
+    notify.info("Copying experiment...");
 
     copyExperiment(id, projectId || undefined)
       .then(() => {
-        alertify.dismissAll();
-        alertify.success("Experiment copied successfully");
+        notify.dismissAll();
+        notify.success("Experiment copied successfully");
         if (handleExperimentCopy) {
             handleExperimentCopy(experiment);
         } else {
@@ -125,35 +125,35 @@ export default function ExperimentsContainerComponent({
         }
       })
       .catch((error) => {
-        alertify.dismissAll();
-        alertify.error(errorMessage(error, "Error when trying to copy the experiment"));
+        notify.dismissAll();
+        notify.error(errorMessage(error, "Error when trying to copy the experiment"));
       });
   };
 
   const onShareExperiment = (experiment: Experiment, email: string, access: SharedAccess) => {
     const { id } = experiment || {};
 
-    alertify.notify("Sharing experiment...", "info");
+    notify.info("Sharing experiment...");
 
     shareExperiment(id, email, access)
       .then(() => {
-        alertify.dismissAll();
-        alertify.success("Experiment shared successfully");
+        notify.dismissAll();
+        notify.success("Experiment shared successfully");
         queryData.onPageChange(queryData.currentPage);
       })
       .catch((error) => {
-        alertify.dismissAll();
-        alertify.error(errorMessage(error, "Error when trying to share the experiment"));
+        notify.dismissAll();
+        notify.error(errorMessage(error, "Error when trying to share the experiment"));
       });
   };
   
   const onRestoreExperiment = async (experiment: Experiment) => {
     try {
       await restoreExperiment(experiment.id);
-      alertify.success("Experiment restored successfully");
+      notify.success("Experiment restored successfully");
       onExperimentRestored();
     } catch (error) {
-      alertify.error(errorMessage(error, "Error when trying to restore the experiment"));
+      notify.error(errorMessage(error, "Error when trying to restore the experiment"));
     }
   };
 
