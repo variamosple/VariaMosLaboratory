@@ -30,8 +30,9 @@ RUN printf '%s\n' \
       > .env
 
 # Without source maps: they would be served to anyone, and a map deleted
-# afterwards would still be named by the scripts and asset-manifest.json
-RUN GENERATE_SOURCEMAP=false npm run build
+# afterwards would still be named by the scripts and asset-manifest.json.
+# Keep the webpack runtime in an external chunk so the CSP can forbid inline scripts.
+RUN GENERATE_SOURCEMAP=false INLINE_RUNTIME_CHUNK=false npm run build
 
 
 # The official nginx image without root (SonarCloud docker:S6471): it runs as

@@ -65,7 +65,8 @@ export default function MxGEditor({ model }: Props) {
   }, [model, languageDefinition]);
 
   function LoadGraph(graph: mxGraph) {
-    mx.mxStencil.prototype.allowEval = true;
+    (mx.mxStencil as any).allowEval = false;
+    mx.mxStencil.prototype.allowEval = false;
 
     mx.mxEvent.disableContextMenu(graphContainerRef.current);
     const rubber = new mx.mxRubberband(graph);
@@ -82,7 +83,7 @@ export default function MxGEditor({ model }: Props) {
     graph.setPanning(true);
     graph.setTooltips(true);
 
-    graph.setHtmlLabels(true);
+    graph.setHtmlLabels(false);
 
     
     graph.convertValueToString = function (cell) {
@@ -105,7 +106,7 @@ export default function MxGEditor({ model }: Props) {
     };
 
 
-    graph.getView().setAllowEval(true);
+    graph.getView().setAllowEval(false);
   }
 
   function findModelRelationshipById(model: Model, uid: any) {
