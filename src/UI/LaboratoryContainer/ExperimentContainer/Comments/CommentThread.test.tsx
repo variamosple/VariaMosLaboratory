@@ -11,7 +11,9 @@ jest.mock("@variamosple/variamos-components", () => ({
     isUnsavedInput: (saved: object, current: object) => JSON.stringify(saved) !== JSON.stringify(current),
     DiscardInputPrompt: ({ onKeepEditing, onDiscard }: any) => <><button onClick={onKeepEditing}>Keep editing</button><button onClick={onDiscard}>Discard</button></>,
 }));
-jest.mock("alertifyjs", () => ({ error: jest.fn() }));
+jest.mock("../../../../core/notifications/notifications", () => ({
+    notify: { error: jest.fn(), success: jest.fn(), warning: jest.fn(), info: jest.fn(), dismissAll: jest.fn() },
+}));
 jest.mock("../../../../DataProvider/Services/commentService", () => ({
     addComment: jest.fn(), editComment: jest.fn(), deleteComment: jest.fn(), getComments: jest.fn(),
 }));

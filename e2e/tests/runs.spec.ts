@@ -18,8 +18,8 @@ const api = (request: APIRequestContext) => {
 
 const minizinc = { version: "2.8.5", timeOut: 60, randomSeed: 42, mode: "satisfiability", variableSelection: "default", valueSelection: "default" };
 
-/** The notification shown at the end of a run (alertify). */
-const notification = (page: Page, text: string) => page.locator(".ajs-message", { hasText: text });
+/** The toast notification shown at the end of a run. */
+const notification = (page: Page, text: string) => page.locator('[data-testid="lab-toast"]', { hasText: text });
 
 /** The "State" line of the experiment details. */
 const experimentState = (page: Page) => page.locator(".experiment-card div", { hasText: "State :" }).last();

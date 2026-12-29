@@ -6,7 +6,7 @@ import MetricCard from "./MetricCard/MetricCard";
 import "./SelectMetricModal.css";
 import CreateMetricForm from "./CreateMetricForm/CreateMetricForm";
 import ConfirmationModal from "../../../../ConfirmationModal/ConfirmationModal";
-import * as alertify from "alertifyjs";
+import { notify } from "../../../../../core/notifications/notifications";
 import { errorMessage } from "../../../../errorMessage";
 import { getPublicMetrics, getUserMetrics, updateMetric, createMetric, deleteMetric, publishMetrics } from "../../../../../DataProvider/Services/metricService";
 
@@ -78,7 +78,7 @@ export default function SelectMetricModal({ show, onClose, selection: selectedMe
         try {
             created = await createMetric(newMetric);
         } catch (error) {
-            alertify.error(errorMessage(error, "The metric could not be created."));
+            notify.error(errorMessage(error, "The metric could not be created."));
             return false;
         }
         setCustomMetrics((prev) => [...prev, created]);

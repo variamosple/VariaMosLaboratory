@@ -84,7 +84,7 @@ test.describe("LAB-RP-01 reproduce from a package, LAB-RP-04 compare", () => {
     await expect(page.locator(".experiment-card div", { hasText: "State :" }).last()).toContainText("READY");
 
     await page.getByRole("button", { name: "Run Experiment" }).click();
-    await expect(page.locator(".ajs-message", { hasText: "Run #1 completed" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[data-testid="lab-toast"]', { hasText: "Run #1 completed" })).toBeVisible({ timeout: 20_000 });
 
     // Side by side with the original, added by its persistent id
     await page.getByRole("tab", { name: "Runs side by side" }).click();

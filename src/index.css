@@ -23,22 +23,28 @@ body {
   cursor: pointer !important;
 }
 
-.alertify-notifier .ajs-message.ajs-info {
-  background: #cff4fc !important;
-  color: #055160 !important;
-  border-color: #9eeaf9 !important;
+.lab-toast.lab-toast-info {
+  background: #cff4fc;
+  color: #055160;
+  border-color: #9eeaf9;
 }
 
-.alertify-notifier .ajs-message.ajs-error {
-  background: #f8d7da !important;
-  color: #58151c !important;
-  border-color: #f1aeb5 !important;
+.lab-toast.lab-toast-error {
+  background: #f8d7da;
+  color: #58151c;
+  border-color: #f1aeb5;
 }
 
-.alertify-notifier .ajs-message.ajs-success {
-  background: #d1e7dd !important;
-  color: #0a3622 !important;
-  border-color: #a3cfbb !important;
+.lab-toast.lab-toast-success {
+  background: #d1e7dd;
+  color: #0a3622;
+  border-color: #a3cfbb;
+}
+
+.lab-toast.lab-toast-warning {
+  background: #fff3cd;
+  color: #664d03;
+  border-color: #ffe69c;
 }
 
 .copyright {

@@ -1,4 +1,4 @@
-import * as alertify from "alertifyjs";
+import { notify } from "../../../core/notifications/notifications";
 import { getExperimentDetailed } from "../../../DataProvider/Services/experimentService";
 import { ExperimentRoleEnum } from "../../../Domain/Laboratory/Entities/Collaborator";
 import { ExperimentDetailed } from "../../../Domain/Laboratory/Entities/Experiment";
@@ -13,12 +13,12 @@ export async function openDraftedExperiment(id: string, edit: boolean): Promise<
     try {
         detailed = await getExperimentDetailed(id);
     } catch (error) {
-        alertify.error(errorMessage(error, "This experiment could not be opened. Its draft is kept."));
+        notify.error(errorMessage(error, "This experiment could not be opened. Its draft is kept."));
         return null;
     }
     const writable = detailed.permissions?.write ?? detailed.userRole !== ExperimentRoleEnum.VIEWER;
     if (edit && (!writable || detailed.status === "archived")) {
-        alertify.warning("You can no longer edit this experiment. Its draft is kept.");
+        notify.warning("You can no longer edit this experiment. Its draft is kept.");
         return null;
     }
     return detailed;

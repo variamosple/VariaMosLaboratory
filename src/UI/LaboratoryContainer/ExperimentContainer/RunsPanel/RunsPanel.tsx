@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { Badge, Button, Table } from "react-bootstrap";
 import { useSession } from "@variamosple/variamos-components";
 import { Run, RunStatus, ScenarioRun } from "../../../../Domain/Laboratory/Entities/Run";
-import * as alertify from "alertifyjs";
+import { notify } from "../../../../core/notifications/notifications";
 import { getRunPackage, permanentLink } from "../../../../DataProvider/Services/runService";
 import { saveFile } from "../../../../DataProvider/Services/resultService";
 import { errorMessage } from "../../../errorMessage";
@@ -144,7 +144,7 @@ function Reproducibility({ run, experimentId }: { run: Run; experimentId: string
         try {
             saveFile(await getRunPackage(experimentId, run.id));
         } catch (error) {
-            alertify.error(errorMessage(error, "The package could not be downloaded."));
+            notify.error(errorMessage(error, "The package could not be downloaded."));
         }
     };
 
@@ -152,7 +152,7 @@ function Reproducibility({ run, experimentId }: { run: Run; experimentId: string
         <div className="d-flex flex-wrap align-items-center gap-2 small mb-3" aria-label={`Reproducibility of run ${run.number}`}>
             <span>Persistent identifier:</span>
             <code>{run.persistentId}</code>
-            <Button size="sm" variant="outline-secondary" onClick={() => navigator.clipboard?.writeText(link).then(() => alertify.success("Link copied"))} title={link}>
+            <Button size="sm" variant="outline-secondary" onClick={() => navigator.clipboard?.writeText(link).then(() => notify.success("Link copied"))} title={link}>
                 Copy permanent link
             </Button>
             <Button size="sm" variant="outline-primary" onClick={download}>Download reproducibility package</Button>

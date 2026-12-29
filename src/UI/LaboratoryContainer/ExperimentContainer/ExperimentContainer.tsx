@@ -2,7 +2,7 @@ import { Experiment, ExperimentDetailed } from "@domain/Laboratory/Entities/Expe
 import "./ExperimentContainer.css";
 import { useEffect, useState, useCallback } from "react";
 import { getExperimentDetailed, publishAsBenchmark, publishAsTemplate, getExperimentHistory, restoreExperimentVersion, markExperimentReady } from "../../../DataProvider/Services/experimentService";
-import * as alertify from "alertifyjs";
+import { notify } from "../../../core/notifications/notifications";
 import { errorDetails, errorMessage } from "../../errorMessage";
 import ExperimentHeader from "./ExperimentHeader/ExperimentHeader";
 import ScenarioTabs from "./ScenarioTabs/ScenarioTabs";
@@ -58,8 +58,8 @@ export default function ExperimentContainer({experiment, setExperiment, mode, fo
 
     // LAB-RUN-03: the end of a run followed on this page is notified here
     const { runs, loaded: runsLoaded, reload: reloadRuns, activeRun } = useRuns(experiment.id, (run: Run) => {
-        if (run.status === "completed") alertify.success(`Run #${run.number} completed`);
-        else if (run.status === "failed") alertify.error(`Run #${run.number} failed: ${run.failureReason ?? "see its details"}`);
+        if (run.status === "completed") notify.success(`Run #${run.number} completed`);
+        else if (run.status === "failed") notify.error(`Run #${run.number} failed: ${run.failureReason ?? "see its details"}`);
         loadExperiment(experiment.id);
     });
 
@@ -73,7 +73,7 @@ export default function ExperimentContainer({experiment, setExperiment, mode, fo
             const problems = errorDetails(error);
             setReadyProblems(problems);
             if (problems.length === 0) {
-                alertify.error(errorMessage(error, "The run could not start."));
+                notify.error(errorMessage(error, "The run could not start."));
             }
         } finally {
             setStartingRun(false);
@@ -84,10 +84,10 @@ export default function ExperimentContainer({experiment, setExperiment, mode, fo
         setCancellingRun(true);
         try {
             await cancelRun(experiment.id, run.id);
-            alertify.warning(`Run #${run.number} cancelled`);
+            notify.warning(`Run #${run.number} cancelled`);
             await Promise.all([reloadRuns(), loadExperiment(experiment.id)]);
         } catch (error) {
-            alertify.error(errorMessage(error, "The run could not be cancelled."));
+            notify.error(errorMessage(error, "The run could not be cancelled."));
         } finally {
             setCancellingRun(false);
         }
@@ -100,12 +100,12 @@ export default function ExperimentContainer({experiment, setExperiment, mode, fo
             const ready = await markExperimentReady(experiment.id);
             setDetailedExperiment(ready);
             setExperiment(ready);
-            alertify.success("The experiment is ready to run");
+            notify.success("The experiment is ready to run");
         } catch (error) {
             const problems = errorDetails(error);
             setReadyProblems(problems);
             if (problems.length === 0) {
-                alertify.error(errorMessage(error, "The experiment could not be marked as ready."));
+                notify.error(errorMessage(error, "The experiment could not be marked as ready."));
             }
         } finally {
             setMarkingReady(false);
@@ -119,7 +119,7 @@ export default function ExperimentContainer({experiment, setExperiment, mode, fo
                 entry.experimentVersion
             );
         } catch (error) {
-            alertify.error(errorMessage(error, "The version could not be restored."));
+            notify.error(errorMessage(error, "The version could not be restored."));
             return;
         }
 
@@ -188,7 +188,7 @@ export default function ExperimentContainer({experiment, setExperiment, mode, fo
             setMode("restricted");
 
         } catch (error) {
-            alertify.error(errorMessage(error, "An error occurred while publishing the experiment."));
+            notify.error(errorMessage(error, "An error occurred while publishing the experiment."));
         }
     };
 

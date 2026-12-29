@@ -35,7 +35,7 @@ async function step(page: Page, requirement: string, title: string, body: () => 
 const esc = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // A metric card title may start with its code ("REQ-13 Structural complexity…").
 const metricTitle = (name: string) => new RegExp(`(^|\\s)${esc(name)}$`);
-const toast = (page: Page, text: string | RegExp) => page.locator(".ajs-message", { hasText: text }).last();
+const toast = (page: Page, text: string | RegExp) => page.locator('[data-testid="lab-toast"]', { hasText: text }).last();
 const state = (page: Page) => page.locator(".experiment-card div", { hasText: "State :" }).last();
 // The list is sorted by name and paginated: show only this journey's experiments
 const backToList = async (page: Page) => {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, Tab, Tabs } from "react-bootstrap";
-import * as alertify from "alertifyjs";
+import { notify } from "../../../../core/notifications/notifications";
 import { exportResults, saveFile } from "../../../../DataProvider/Services/resultService";
 import { Run } from "../../../../Domain/Laboratory/Entities/Run";
 import { ExportFormat } from "../../../../Domain/Laboratory/Entities/Results";
@@ -29,7 +29,7 @@ export default function ResultsPanel({ experimentId, runs, tab, onTabChange }: R
         try {
             saveFile(await exportResults(experimentId, format));
         } catch (error) {
-            alertify.error(errorMessage(error, "The results could not be exported."));
+            notify.error(errorMessage(error, "The results could not be exported."));
         } finally {
             setExporting(null);
         }
